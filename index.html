@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -20,35 +21,14 @@
         .btn-submit { background: #1a365d; color: white; border: none; padding: 14px; width: 100%; border-radius: 6px; font-size: 15px; font-weight: bold; margin-top: 20px; cursor: pointer; }
         .btn-clear { background: #e53e3e; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 11px; margin-top: 5px; cursor: pointer; }
 
-        /* Modèle PDF masqué sans perturber le calcul de html2canvas */
-        #pdf-template { 
-            position: absolute; 
-            top: 0;
-            left: 0;
-            z-index: -10;
-            opacity: 0;
-            width: 700px; 
-            background: #ffffff; 
-            padding: 30px; 
-            font-family: Arial, sans-serif; 
-            color: #1a202c; 
+        /* Masquer les boutons lors du rendu PDF */
+        .no-print {
+            display: block;
         }
-        .pdf-header { text-align: center; border-bottom: 2px solid #1a365d; padding-bottom: 10px; margin-bottom: 20px; }
-        .pdf-title { font-size: 20px; font-weight: bold; color: #1a365d; text-transform: uppercase; }
-        .pdf-subtitle { font-size: 12px; color: #718096; margin-top: 4px; }
-        .pdf-table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 15px; }
-        .pdf-table td { padding: 8px 10px; border-bottom: 1px solid #edf2f7; font-size: 13px; }
-        .pdf-table td.label { font-weight: bold; color: #2d3748; width: 40%; background: #f7fafc; }
-        .pdf-table td.val { color: #1a202c; font-weight: 600; }
-        .pdf-terms { font-size: 10px; color: #4a5568; border: 1px solid #e2e8f0; padding: 10px; border-radius: 4px; margin-top: 15px; line-height: 1.4; background: #f9fafb; }
-        .pdf-signatures { margin-top: 25px; display: table; width: 100%; }
-        .pdf-sig-col { display: table-cell; width: 50%; vertical-align: top; font-size: 11px; }
-        .sig-img { max-height: 70px; margin-top: 10px; border-bottom: 1px solid #cbd5e0; }
     </style>
 </head>
 <body>
 
-<!-- Formulaire interactif à l'écran -->
 <div class="card" id="form-container">
     <h2>FRANCO DISTRIBUTION</h2>
     <h4>Contrat de Distribution Musicale Numérique</h4>
@@ -95,48 +75,9 @@
 
     <label>Signature Électronique de l'Artiste :</label>
     <canvas id="signaturePad"></canvas>
-    <button class="btn-clear" onclick="clearSignature()">Effacer la signature</button>
+    <button class="btn-clear no-print" id="btnClear" onclick="clearSignature()">Effacer la signature</button>
 
-    <button class="btn-submit" onclick="generateAndSharePDF()">Générer le Contrat PDF & Envoyer via WhatsApp</button>
-</div>
-
-<!-- Modèle officiel généré pour le PDF -->
-<div id="pdf-template">
-    <div class="pdf-header">
-        <div class="pdf-title">FRANCO DISTRIBUTION</div>
-        <div class="pdf-subtitle">CONTRAT OFFICIEL DE DISTRIBUTION MUSICALE NUMÉRIQUE</div>
-    </div>
-
-    <table class="pdf-table">
-        <tr><td class="label">Nom & Prénom de l'Artiste</td><td class="val" id="pdf-artistName"></td></tr>
-        <tr><td class="label">Nom de Scène</td><td class="val" id="pdf-stageName"></td></tr>
-        <tr><td class="label">Téléphone / WhatsApp</td><td class="val" id="pdf-artistPhone"></td></tr>
-        <tr><td class="label">Titre du Projet</td><td class="val" id="pdf-projectTitle"></td></tr>
-        <tr><td class="label">Format & Tarif</td><td class="val" id="pdf-projectFormat"></td></tr>
-        <tr><td class="label">Référence Paiement</td><td class="val" id="pdf-paymentRef"></td></tr>
-        <tr><td class="label">Date de Signature</td><td class="val" id="pdf-date"></td></tr>
-    </table>
-
-    <div class="pdf-terms">
-        <b>TERMES ET CONDITIONS DU CONTRAT :</b><br>
-        1. <b>Propriété Intellectuelle :</b> L'Artiste conserve la totalité (100%) de ses droits d'auteur, droits voisins et master audio.<br>
-        2. <b>Distribution :</b> FRANCO Distribution assure la diffusion sur toutes les plateformes de streaming internationales (Spotify, Apple Music, Boomplay, TikTok, YouTube, Audiomack, etc.).<br>
-        3. <b>Droits © et ℗ :</b> Seront enregistrés au nom de l'Artiste sur toutes les plateformes.<br>
-        4. <b>Garantie :</b> L'Artiste certifie détenir tous les droits légaux sur l'œuvre musicale soumise.
-    </div>
-
-    <div class="pdf-signatures">
-        <div class="pdf-sig-col">
-            <b>Pour l'Artiste :</b><br>
-            <span id="pdf-sig-name"></span><br>
-            <img id="pdf-sig-img" class="sig-img" src="" alt="Signature Artiste">
-        </div>
-        <div class="pdf-sig-col" style="text-align: right;">
-            <b>Pour FRANCO Distribution :</b><br>
-            Mumbere Mungumwa Franco (CEO)<br>
-            <div style="margin-top: 25px; font-weight: bold; color: #1a365d; border-bottom: 1px dashed #1a365d; display: inline-block;">FRANCO DISTRIBUTION</div>
-        </div>
-    </div>
+    <button class="btn-submit no-print" id="btnSubmit" onclick="generateAndSharePDF()">Générer le Contrat PDF & Envoyer via WhatsApp</button>
 </div>
 
 <script>
@@ -224,45 +165,31 @@
             return;
         }
 
-        // Remplissage du modèle PDF
-        document.getElementById('pdf-artistName').innerText = name;
-        document.getElementById('pdf-stageName').innerText = stage;
-        document.getElementById('pdf-artistPhone').innerText = phone;
-        document.getElementById('pdf-projectTitle').innerText = title;
-        document.getElementById('pdf-projectFormat').innerText = format;
-        document.getElementById('pdf-paymentRef').innerText = ref;
-        document.getElementById('pdf-date').innerText = new Date().toLocaleDateString('fr-FR');
-        document.getElementById('pdf-sig-name').innerText = name;
-        
-        // Export de la signature en image PNG
-        document.getElementById('pdf-sig-img').src = canvas.toDataURL('image/png');
+        // Cacher temporairement les boutons pour qu'ils n'apparaissent pas dans le PDF
+        document.getElementById('btnClear').style.display = 'none';
+        document.getElementById('btnSubmit').style.display = 'none';
 
-        const pdfElement = document.getElementById('pdf-template');
-        
-        // Rend le modèle temporairement visible pour html2canvas
-        pdfElement.style.opacity = "1";
-        pdfElement.style.zIndex = "9999";
-
+        const element = document.getElementById('form-container');
         const fileName = `Contrat_${stage}_${title}.pdf`;
 
         const opt = {
-            margin:       [10, 10, 10, 10],
+            margin:       10,
             filename:     fileName,
             image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2, useCORS: true, logging: false },
+            html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
             jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
 
         try {
-            const worker = html2pdf().set(opt).from(pdfElement);
+            const worker = html2pdf().set(opt).from(element);
             const pdfBlob = await worker.output('blob');
 
-            // Replacer en arrière-plan
-            pdfElement.style.opacity = "0";
-            pdfElement.style.zIndex = "-10";
+            // Réafficher les boutons après la génération
+            document.getElementById('btnClear').style.display = 'block';
+            document.getElementById('btnSubmit').style.display = 'block';
 
             const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-            const shareText = `Bonjour FRANCO Distribution !\n\nJe viens de signer mon contrat de distribution en ligne.\n\n• Nom : ${name}\n• Nom de Scène : ${stage}\n• Projet : ${title} (${format})\n• Réf. Paiement : ${ref}\n\n(Le PDF du contrat a été généré et téléchargé).`;
+            const shareText = `Bonjour FRANCO Distribution !\n\nJe viens de signer mon contrat de distribution en ligne.\n\n• Nom : ${name}\n• Nom de Scène : ${stage}\n• Projet : ${title} (${format})\n• Réf. Paiement : ${ref}`;
 
             if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
                 await navigator.share({
@@ -271,15 +198,15 @@
                     text: shareText
                 });
             } else {
-                html2pdf().set(opt).from(pdfElement).save();
-                alert("Le contrat PDF a été généré et téléchargé. Redirection vers WhatsApp...");
+                html2pdf().set(opt).from(element).save();
+                alert("Le contrat PDF s'est téléchargé ! Redirection vers WhatsApp...");
                 window.location.href = `https://wa.me/243970411398?text=${encodeURIComponent(shareText)}`;
             }
         } catch (err) {
-            pdfElement.style.opacity = "0";
-            pdfElement.style.zIndex = "-10";
+            document.getElementById('btnClear').style.display = 'block';
+            document.getElementById('btnSubmit').style.display = 'block';
             console.error("Erreur génération PDF:", err);
-            alert("Une erreur est survenue lors de la création du PDF. Veuillez réessayer.");
+            alert("Une erreur est survenue lors de la création du PDF.");
         }
     }
 </script>
