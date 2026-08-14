@@ -6,30 +6,45 @@
     <title>Contrat de Distribution - FRANCO Distribution</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 15px; }
-        .card { background: white; padding: 20px; border-radius: 12px; max-width: 600px; margin: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        h2 { color: #1a365d; text-align: center; margin-bottom: 5px; }
-        h4 { text-align: center; color: #555; margin-top: 0; font-weight: normal; }
-        hr { border: 0; height: 1px; background: #ddd; margin: 15px 0; }
-        label { font-weight: bold; font-size: 14px; display: block; margin-top: 12px; }
-        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-        .price-box { background: #ebf8ff; border: 1px solid #bee3f8; color: #2b6cb0; font-weight: bold; text-align: center; padding: 10px; border-radius: 6px; margin-top: 15px; }
-        .payment-box { background: #fffaf0; border: 1px solid #feebc8; color: #742a2a; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 13px; }
-        .contract-box { background: #f8f9fa; border: 1px solid #e9ecef; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 12px; color: #333; line-height: 1.4; }
-        canvas { border: 2px dashed #1a365d; border-radius: 6px; margin-top: 8px; width: 100%; height: 150px; background: #fff; touch-action: none; }
-        .btn-submit { background: #1a365d; color: white; border: none; padding: 14px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; margin-top: 20px; cursor: pointer; }
-        .btn-clear { background: #e53e3e; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; margin-top: 5px; cursor: pointer; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 15px; color: #333; }
+        .card { background: white; padding: 25px; border-radius: 12px; max-width: 650px; margin: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { color: #1a365d; text-align: center; margin: 0; font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
+        h4 { text-align: center; color: #4a5568; margin-top: 5px; margin-bottom: 15px; font-weight: 500; font-size: 14px; }
+        hr { border: 0; height: 1px; background: #cbd5e0; margin: 15px 0; }
+        label { font-weight: 600; font-size: 13px; display: block; margin-top: 12px; color: #2d3748; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        .price-box { background: #ebf8ff; border: 1px solid #bee3f8; color: #2b6cb0; font-weight: bold; text-align: center; padding: 10px; border-radius: 6px; margin-top: 15px; font-size: 14px; }
+        .payment-box { background: #fffaf0; border: 1px solid #feebc8; color: #742a2a; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 12px; line-height: 1.5; }
+        .contract-box { background: #f7fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 11px; color: #4a5568; line-height: 1.5; }
+        canvas { border: 2px dashed #cbd5e0; border-radius: 6px; margin-top: 8px; width: 100%; height: 130px; background: #fff; touch-action: none; cursor: crosshair; }
+        .btn-submit { background: #1a365d; color: white; border: none; padding: 14px; width: 100%; border-radius: 6px; font-size: 15px; font-weight: bold; margin-top: 20px; cursor: pointer; }
+        .btn-clear { background: #e53e3e; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 11px; margin-top: 5px; cursor: pointer; }
+
+        /* Style spécifique pour le PDF imprimé */
+        #pdf-template { display: none; background: #ffffff; padding: 30px; font-family: Arial, sans-serif; color: #1a202c; }
+        .pdf-header { text-align: center; border-bottom: 2px solid #1a365d; padding-bottom: 10px; margin-bottom: 20px; }
+        .pdf-title { font-size: 20px; font-weight: bold; color: #1a365d; text-transform: uppercase; }
+        .pdf-subtitle { font-size: 12px; color: #718096; margin-top: 4px; }
+        .pdf-table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 15px; }
+        .pdf-table td { padding: 8px 10px; border-bottom: 1px solid #edf2f7; font-size: 13px; }
+        .pdf-table td.label { font-weight: bold; color: #2d3748; width: 40%; background: #f7fafc; }
+        .pdf-table td.val { color: #1a202c; font-weight: 600; }
+        .pdf-terms { font-size: 10px; color: #4a5568; border: 1px solid #e2e8f0; padding: 10px; border-radius: 4px; margin-top: 15px; line-height: 1.4; background: #f9fafb; }
+        .pdf-signatures { margin-top: 25px; display: table; width: 100%; }
+        .pdf-sig-col { display: table-cell; width: 50%; vertical-align: top; font-size: 11px; }
+        .sig-img { max-height: 70px; margin-top: 10px; border-bottom: 1px solid #cbd5e0; }
     </style>
 </head>
 <body>
 
-<div class="card" id="contract-form">
+<!-- Formulaire interactif à l'écran -->
+<div class="card" id="form-container">
     <h2>FRANCO DISTRIBUTION</h2>
     <h4>Contrat de Distribution Musicale Numérique</h4>
     <hr>
 
     <label>Nom & Prénom de l'Artiste :</label>
-    <input type="text" id="artistName" placeholder="Ex: Jean Kasereka" required>
+    <input type="text" id="artistName" placeholder="Ex: Mumbere Paluku" required>
 
     <label>Nom de Scène (Artiste) :</label>
     <input type="text" id="stageName" placeholder="Ex: PILA BOY" required>
@@ -38,7 +53,7 @@
     <input type="tel" id="artistPhone" placeholder="+243 ..." required>
 
     <label>Titre de l'Œuvre / Projet :</label>
-    <input type="text" id="projectTitle" placeholder="Ex: KAHINDO" required>
+    <input type="text" id="projectTitle" placeholder="Ex: Kavira" required>
 
     <label>Format du Projet :</label>
     <select id="projectFormat" onchange="updatePrice()">
@@ -59,25 +74,64 @@
     <input type="text" id="paymentRef" placeholder="Ex: TXN0967412354" required>
 
     <div class="contract-box">
-        <b>Engagements & Droits (Standards Internationaux) :</b><br>
+        <b>Engagements & Droits :</b><br>
         • L'Artiste conserve 100% de la propriété intellectuelle (audio et visuel).<br>
         • <b>Label officiel :</b> FRANCO Distribution<br>
         • <b>Droits © et ℗ :</b> Inscrits au nom de l'Artiste.<br>
-        • L'Artiste garantit être l'auteur légal des enregistrements transmis.<br>
         • Représentant Distributeur : <b>Mumbere Mungumwa Franco (CEO)</b>.
     </div>
 
-    <label>Signature Électronique de l'Artiste (Dessinez avec le doigt) :</label>
+    <label>Signature Électronique de l'Artiste :</label>
     <canvas id="signaturePad"></canvas>
     <button class="btn-clear" onclick="clearSignature()">Effacer la signature</button>
 
-    <button class="btn-submit" onclick="processContract()">Télécharger le PDF & Envoyer par WhatsApp</button>
+    <button class="btn-submit" onclick="generateAndSharePDF()">Générer le Contrat PDF & Envoyer via WhatsApp</button>
+</div>
+
+<!-- Modèle propre généré uniquement pour le PDF -->
+<div id="pdf-template">
+    <div class="pdf-header">
+        <div class="pdf-title">FRANCO DISTRIBUTION</div>
+        <div class="pdf-subtitle">CONTRAT OFFICIEL DE DISTRIBUTION MUSICALE NUMÉRIQUE</div>
+    </div>
+
+    <table class="pdf-table">
+        <tr><td class="label">Nom & Prénom de l'Artiste</td><td class="val" id="pdf-artistName"></td></tr>
+        <tr><td class="label">Nom de Scène</td><td class="val" id="pdf-stageName"></td></tr>
+        <tr><td class="label">Téléphone / WhatsApp</td><td class="val" id="pdf-artistPhone"></td></tr>
+        <tr><td class="label">Titre du Projet</td><td class="val" id="pdf-projectTitle"></td></tr>
+        <tr><td class="label">Format & Tarif</td><td class="val" id="pdf-projectFormat"></td></tr>
+        <tr><td class="label">Référence Paiement</td><td class="val" id="pdf-paymentRef"></td></tr>
+        <tr><td class="label">Date de Signature</td><td class="val" id="pdf-date"></td></tr>
+    </table>
+
+    <div class="pdf-terms">
+        <b>TERMES ET CONDITIONS DU CONTRAT :</b><br>
+        1. <b>Propriété Intellectuelle :</b> L'Artiste conserve la totalité (100%) de ses droits d'auteur, droits voisins et master audio.<br>
+        2. <b>Distribution :</b> FRANCO Distribution assure la diffusion sur toutes les plateformes de streaming internationales (Spotify, Apple Music, Boomplay, TikTok, YouTube, Audiomack, etc.).<br>
+        3. <b>Droits © et ℗ :</b> Seront enregistrés au nom de l'Artiste sur toutes les plateformes.<br>
+        4. <b>Garantie :</b> L'Artiste certifie détenir tous les droits légaux sur l'œuvre musicale soumise.
+    </div>
+
+    <div class="pdf-signatures">
+        <div class="pdf-sig-col">
+            <b>Pour l'Artiste :</b><br>
+            <span id="pdf-sig-name"></span><br>
+            <img id="pdf-sig-img" class="sig-img" src="" alt="Signature Artiste">
+        </div>
+        <div class="pdf-sig-col" style="text-align: right;">
+            <b>Pour FRANCO Distribution :</b><br>
+            Mumbere Mungumwa Franco (CEO)<br>
+            <div style="margin-top: 25px; font-weight: bold; color: #1a365d; border-bottom: 1px dashed #1a365d; display: inline-block;">FRANCO DISTRIBUTION</div>
+        </div>
+    </div>
 </div>
 
 <script>
     const canvas = document.getElementById('signaturePad');
     const ctx = canvas.getContext('2d');
     let isDrawing = false;
+    let hasSigned = false;
 
     function resizeCanvas() {
         const rect = canvas.getBoundingClientRect();
@@ -96,6 +150,7 @@
 
     function startDrawing(e) {
         isDrawing = true;
+        hasSigned = true;
         const pos = getPos(e);
         ctx.beginPath();
         ctx.moveTo(pos.x, pos.y);
@@ -105,9 +160,9 @@
         if (!isDrawing) return;
         e.preventDefault();
         const pos = getPos(e);
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
-        ctx.strokeStyle = '#000000';
+        ctx.strokeStyle = '#1a365d';
         ctx.lineTo(pos.x, pos.y);
         ctx.stroke();
     }
@@ -124,6 +179,7 @@
 
     function clearSignature() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasSigned = false;
     }
 
     function updatePrice() {
@@ -136,7 +192,7 @@
         }
     }
 
-    function processContract() {
+    async function generateAndSharePDF() {
         const name = document.getElementById('artistName').value.trim();
         const stage = document.getElementById('stageName').value.trim();
         const phone = document.getElementById('artistPhone').value.trim();
@@ -149,27 +205,62 @@
             return;
         }
 
-        const fileName = `Contrat_FRANCO_DISTRIBUTION_${stage}.pdf`;
-        const element = document.getElementById('contract-form');
+        if (!hasSigned) {
+            alert("Veuillez signer électroniquement dans l'encadré prévu avant d'envoyer.");
+            return;
+        }
+
+        // Remplissage du modèle PDF caché
+        document.getElementById('pdf-artistName').innerText = name;
+        document.getElementById('pdf-stageName').innerText = stage;
+        document.getElementById('pdf-artistPhone').innerText = phone;
+        document.getElementById('pdf-projectTitle').innerText = title;
+        document.getElementById('pdf-projectFormat').innerText = format;
+        document.getElementById('pdf-paymentRef').innerText = ref;
+        document.getElementById('pdf-date').innerText = new Date().toLocaleDateString('fr-FR');
+        document.getElementById('pdf-sig-name').innerText = name;
+        
+        // Export de la signature en image PNG
+        document.getElementById('pdf-sig-img').src = canvas.toDataURL('image/png');
+
+        const pdfElement = document.getElementById('pdf-template');
+        pdfElement.style.display = 'block'; // Rendre visible temporairement pour la capture
+
+        const fileName = `Contrat_${stage}_${title}.pdf`;
 
         const opt = {
-            margin:       10,
+            margin:       [10, 10, 10, 10],
             filename:     fileName,
             image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2 },
+            html2canvas:  { scale: 2, logging: false },
             jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
 
-        // 1. Génération et Téléchargement automatique du PDF complété
-        html2pdf().set(opt).from(element).save().then(() => {
-            alert("✅ Votre contrat PDF vient d'être téléchargé sur votre téléphone !\n\nVous allez être redirigé vers WhatsApp. N'oubliez pas de joindre (icône 📎) le fichier PDF téléchargé.");
+        try {
+            const worker = html2pdf().set(opt).from(pdfElement);
+            const pdfBlob = await worker.output('blob');
+            pdfElement.style.display = 'none'; // Recacher le modèle
 
-            // 2. Redirection vers WhatsApp avec numéro actif
-            const myNum = "243970411398";
-            const text = `Bonjour FRANCO Distribution !%0A%0AJe viens de signer mon contrat de distribution en ligne.%0A%0A• *Nom :* ${name}%0A• *Nom de Scène :* ${stage}%0A• *Projet :* ${title} (${format})%0A• *Réf. Paiement :* ${ref}%0A%0A📎 *Je vous joins le contrat PDF téléchargé ci-dessous.*`;
+            const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
-            window.location.href = `https://wa.me/${myNum}?text=${text}`;
-        });
+            if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                await navigator.share({
+                    files: [pdfFile],
+                    title: `Contrat FRANCO Distribution - ${stage}`,
+                    text: `Bonjour FRANCO Distribution, voici le contrat signé de ${stage} pour le projet ${title}.`
+                });
+            } else {
+                // Fallback si Web Share API n'est pas disponible
+                html2pdf().set(opt).from(pdfElement).save();
+                alert("Le contrat PDF a été généré et téléchargé dans vos fichiers. Redirection vers WhatsApp...");
+                const text = `Bonjour FRANCO Distribution !%0A%0AJe viens de signer mon contrat de distribution.%0A• *Artiste :* ${stage}%0A• *Projet :* ${title}%0A%0A📎 *Je joins le document PDF ci-dessous.*`;
+                window.location.href = `https://wa.me/243970411398?text=${text}`;
+            }
+        } catch (err) {
+            pdfElement.style.display = 'none';
+            console.error("Erreur génération PDF:", err);
+            alert("Une erreur est survenue lors de la création du PDF. Veuillez réessayer.");
+        }
     }
 </script>
 
