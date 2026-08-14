@@ -71,7 +71,7 @@
     <canvas id="signaturePad"></canvas>
     <button class="btn-clear" onclick="clearSignature()">Effacer la signature</button>
 
-    <button class="btn-submit" onclick="processContract()">Générer le PDF & Envoyer par WhatsApp</button>
+    <button class="btn-submit" onclick="processContract()">Télécharger le PDF & Envoyer par WhatsApp</button>
 </div>
 
 <script>
@@ -149,21 +149,25 @@
             return;
         }
 
-        // Génération du PDF
+        const fileName = `Contrat_FRANCO_DISTRIBUTION_${stage}.pdf`;
         const element = document.getElementById('contract-form');
+
         const opt = {
             margin:       10,
-            filename:     `Contrat_FRANCO_DISTRIBUTION_${stage}.pdf`,
+            filename:     fileName,
             image:        { type: 'jpeg', quality: 0.98 },
             html2canvas:  { scale: 2 },
             jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
 
+        // 1. Génération et Téléchargement automatique du PDF complété
         html2pdf().set(opt).from(element).save().then(() => {
-            // Numéro WhatsApp de FRANCO Distribution configuré
+            alert("✅ Votre contrat PDF vient d'être téléchargé sur votre téléphone !\n\nVous allez être redirigé vers WhatsApp. N'oubliez pas de joindre (icône 📎) le fichier PDF téléchargé.");
+
+            // 2. Redirection vers WhatsApp avec numéro actif
             const myNum = "243970411398";
-            const text = `Bonjour FRANCO Distribution !%0A%0AJe viens de signer mon contrat de distribution en ligne.%0A%0A• *Nom :* ${name}%0A• *Nom de Scène :* ${stage}%0A• *Projet :* ${title} (${format})%0A• *Réf. Paiement :* ${ref}%0A%0A*(Le PDF du contrat a été généré et téléchargé sur mon appareil)*.`;
-            
+            const text = `Bonjour FRANCO Distribution !%0A%0AJe viens de signer mon contrat de distribution en ligne.%0A%0A• *Nom :* ${name}%0A• *Nom de Scène :* ${stage}%0A• *Projet :* ${title} (${format})%0A• *Réf. Paiement :* ${ref}%0A%0A📎 *Je vous joins le contrat PDF téléchargé ci-dessous.*`;
+
             window.location.href = `https://wa.me/${myNum}?text=${text}`;
         });
     }
