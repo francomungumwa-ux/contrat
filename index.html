@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="darkreader-lock">
     <title>Contrat de Distribution - FRANCO Distribution</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
@@ -15,30 +17,33 @@
         .brand-titles h4 { margin: 5px 0 0; font-size: 13px; font-weight: 400; color: #cbd5e1; }
 
         .form-body { padding: 22px 25px 26px; }
+        .meta-bar { display: flex; justify-content: space-between; gap: 10px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; font-size: 12px; color: #0f172a; }
         label { font-weight: 600; font-size: 13px; display: block; margin-top: 12px; color: #1e293b; }
-        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; background: #ffffff; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; background: #ffffff; color: #111827; }
         input:focus, select:focus { outline: none; border-color: #0f172a; }
 
         .price-box { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; font-weight: bold; text-align: center; padding: 10px; border-radius: 6px; margin-top: 15px; font-size: 14px; }
         .payment-box { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 12px; line-height: 1.55; }
         .contract-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 12px; color: #334155; line-height: 1.55; }
 
-        .selfie-section { background: #f8fafc; border: 1px solid #cbd5e0; padding: 12px; border-radius: 6px; margin-top: 8px; text-align: center; }
-        .selfie-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
-        .btn-cam { background: #0f172a; color: #fff; border: none; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .btn-snap { background: #15803d; color: #fff; border: none; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .photo-section { background: #f8fafc; border: 1px solid #cbd5e0; padding: 12px; border-radius: 6px; margin-top: 8px; text-align: center; }
+        .photo-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+        .file-label { background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-block; }
+        .btn-cam { background: #475569; color: #fff; border: none; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .btn-snap { background: #15803d; color: #fff; border: none; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
         .btn-snap:disabled { background: #94a3b8; cursor: not-allowed; }
-        .file-label { background: #475569; color: #fff; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 0; display: inline-block; }
         #photoUpload { display: none; }
         #videoPreview { display: none; width: 100%; max-width: 280px; border-radius: 8px; margin: 10px auto 0; transform: scaleX(-1); border: 2px solid #0f172a; }
         #selfieCanvas { display: none; }
-        #selfieResult { display: none; width: 120px; height: 120px; object-fit: cover; border-radius: 8px; margin: 10px auto 0; border: 2px solid #0f172a; }
+        #photoResult { display: none; width: 120px; height: 120px; object-fit: cover; border-radius: 8px; margin: 10px auto 0; border: 2px solid #0f172a; }
 
         canvas#signaturePad { border: 2px dashed #94a3b8; border-radius: 6px; margin-top: 8px; width: 100%; height: 130px; background: #fff; touch-action: none; cursor: crosshair; display: block; box-sizing: border-box; }
         .date-stamp { font-size: 11px; color: #64748b; text-align: right; margin-top: 10px; }
 
         .btn-submit { background: #0f172a; color: #ffffff; border: none; padding: 14px; width: 100%; border-radius: 6px; font-size: 15px; font-weight: bold; margin-top: 18px; cursor: pointer; }
         .btn-clear { background: #dc2626; color: #ffffff; border: none; padding: 6px 12px; border-radius: 4px; font-size: 11px; margin-top: 6px; cursor: pointer; }
+
+        .locked-banner { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 14px; border-radius: 8px; margin-top: 14px; font-size: 13px; line-height: 1.5; }
     </style>
 </head>
 <body>
@@ -53,76 +58,104 @@
     </div>
 
     <div class="form-body">
-        <label>Nom &amp; Prénom de l'Artiste :</label>
-        <input type="text" id="artistName" placeholder="Ex: Mumbere Paluku" required>
-
-        <label>Nom de Scène (Artiste) :</label>
-        <input type="text" id="stageName" placeholder="Ex: PILA BOY" required>
-
-        <label>Téléphone / WhatsApp :</label>
-        <input type="tel" id="artistPhone" placeholder="+243 ..." required>
-
-        <label>Titre de l'Œuvre / Projet :</label>
-        <input type="text" id="projectTitle" placeholder="Ex: KAHINDO" required>
-
-        <label>Format du Projet :</label>
-        <select id="projectFormat" onchange="updatePrice()">
-            <option value="Single (10$ USD)">Single (10$ USD)</option>
-            <option value="EP (50$ USD)">EP (50$ USD)</option>
-            <option value="Album (100$ USD)">Album (100$ USD)</option>
-        </select>
-
-        <div class="price-box" id="priceDisplay">Frais de distribution : 10$ USD</div>
-
-        <div class="payment-box">
-            💳 <b>Coordonnées de Paiement :</b><br>
-            • <b>Airtel Money :</b> 0965917893 (Nom : <i>Mumbere Franco</i>)<br>
-            • <b>M-Pesa (Vodacom) :</b> 0834071874 (Nom : <i>Franco Asifiwe</i>)<br>
-            • <b>Virement Bancaire (Equity BCDC $) :</b> 698140300550293
+        <div class="meta-bar">
+            <span>Dossier : <strong id="dossierId">---</strong></span>
+            <span>Statut : <strong id="dossierStatus">En attente de signature</strong></span>
         </div>
 
-        <label>Référence / ID de la transaction de paiement :</label>
-        <input type="text" id="paymentRef" placeholder="Ex: TXN0967412354" required>
-
-        <div class="contract-box">
-            <b>Engagements, Droits &amp; Royalties :</b><br>
-            • L'Artiste conserve 100% de la propriété intellectuelle (audio et visuel).<br>
-            • <b>Label officiel :</b> FRANCO Distribution (franco@francodistribution.org)<br>
-            • <b>Droits © et ℗ :</b> Inscrits au nom de l'Artiste.<br>
-            • <b>Partage des revenus (Royalties) :</b> 70% Artiste / 15% FRANCO Distribution / 15% ONErpm.<br>
-            • <b>Seuil de retrait :</b> Minimum 100$ USD cumulés.<br>
-            • <b>Représentant Distributeur :</b> Mumbere Mungumwa Franco (CEO) — +243 970 411 398.
+        <div class="locked-banner" id="lockedBanner">
+            <strong>Ce lien de contrat a déjà été utilisé et verrouillé sur cet appareil.</strong><br>
+            Pour un nouveau projet ou une nouvelle soumission, demandez un nouveau lien à <strong>FRANCO DISTRIBUTION</strong> (+243 970 411 398).
         </div>
 
-        <label>Photo / Selfie de l'Artiste (Preuve d'identité) :</label>
-        <div class="selfie-section">
-            <div class="selfie-controls no-print" id="selfieControls">
-                <button type="button" class="btn-cam" id="btnOpenCam" onclick="openCamera()">Ouvrir la caméra</button>
-                <button type="button" class="btn-snap" id="btnSnap" onclick="takeSelfie()" disabled>Prendre le selfie</button>
-                <label for="photoUpload" class="file-label">Importer une photo</label>
-                <input type="file" id="photoUpload" accept="image/*" capture="user" onchange="handlePhotoUpload(event)">
+        <div id="formFields">
+            <label>Nom &amp; Prénom de l'Artiste :</label>
+            <input type="text" id="artistName" placeholder="Ex: Mumbere Paluku" required>
+
+            <label>Nom de Scène (Artiste) :</label>
+            <input type="text" id="stageName" placeholder="Ex: PILA BOY" required>
+
+            <label>Téléphone / WhatsApp :</label>
+            <input type="tel" id="artistPhone" placeholder="+243 ..." required>
+
+            <label>Titre de l'Œuvre / Projet :</label>
+            <input type="text" id="projectTitle" placeholder="Ex: KAHINDO" required>
+
+            <label>Format du Projet :</label>
+            <select id="projectFormat" onchange="updatePrice()">
+                <option value="Single (10$ USD)">Single (10$ USD)</option>
+                <option value="EP (50$ USD)">EP (50$ USD)</option>
+                <option value="Album (100$ USD)">Album (100$ USD)</option>
+            </select>
+
+            <div class="price-box" id="priceDisplay">Frais de distribution : 10$ USD</div>
+
+            <div class="payment-box">
+                💳 <b>Coordonnées de Paiement :</b><br>
+                • <b>Airtel Money :</b> 0965917893 (Nom : <i>Mumbere Franco</i>)<br>
+                • <b>M-Pesa (Vodacom) :</b> 0834071874 (Nom : <i>Franco Asifiwe</i>)<br>
+                • <b>Virement Bancaire (Equity BCDC $) :</b> 698140300550293
             </div>
-            <video id="videoPreview" autoplay playsinline></video>
-            <canvas id="selfieCanvas" width="400" height="400"></canvas>
-            <img id="selfieResult" alt="Selfie de l'Artiste">
-            <div id="selfieStatus" class="no-print" style="font-size:11px; color:#64748b; margin-top:6px;">Aucune photo capturée</div>
+
+            <label>Référence / ID de la transaction de paiement :</label>
+            <input type="text" id="paymentRef" placeholder="Ex: TXN0967412354" required>
+
+            <div class="contract-box">
+                <b>Engagements, Droits &amp; Royalties :</b><br>
+                • L'Artiste conserve 100% de la propriété intellectuelle (audio et visuel).<br>
+                • <b>Label officiel :</b> FRANCO Distribution (franco@francodistribution.org)<br>
+                • <b>Droits © et ℗ :</b> Inscrits au nom de l'Artiste.<br>
+                • <b>Partage des revenus (Royalties) :</b> 70% Artiste / 15% FRANCO Distribution / 15% ONErpm.<br>
+                • <b>Seuil de retrait :</b> Minimum 100$ USD cumulés.<br>
+                • <b>Représentant Distributeur :</b> Mumbere Mungumwa Franco (CEO) — +243 970 411 398.<br>
+                • <i>Note : la génération de ce document ne vaut pas confirmation de distribution tant que le paiement n'est pas vérifié par FRANCO Distribution.</i>
+            </div>
+
+            <label>Photo de l'Artiste (Galerie téléphone ou selfie) :</label>
+            <div class="photo-section">
+                <div class="photo-controls no-print" id="photoControls">
+                    <label for="photoUpload" class="file-label">Choisir depuis le téléphone</label>
+                    <input type="file" id="photoUpload" accept="image/*" onchange="handlePhotoUpload(event)">
+                    <button type="button" class="btn-cam" id="btnOpenCam" onclick="openCamera()">Caméra (optionnel)</button>
+                    <button type="button" class="btn-snap" id="btnSnap" onclick="takeSelfie()" disabled>Capturer</button>
+                </div>
+                <video id="videoPreview" autoplay playsinline></video>
+                <canvas id="selfieCanvas" width="400" height="400"></canvas>
+                <img id="photoResult" alt="Photo de l'Artiste">
+                <div id="photoStatus" class="no-print" style="font-size:11px; color:#64748b; margin-top:6px;">Aucune photo sélectionnée</div>
+            </div>
+
+            <label>Signature Électronique de l'Artiste :</label>
+            <canvas id="signaturePad"></canvas>
+            <button type="button" class="btn-clear no-print" id="btnClear" onclick="clearSignature()">Effacer la signature</button>
+
+            <div class="date-stamp" id="dateStamp"></div>
+
+            <button type="button" class="btn-submit no-print" id="btnSubmit" onclick="generateAndSharePDF()">Générer le Contrat PDF &amp; Verrouiller ce lien</button>
         </div>
-
-        <label>Signature Électronique de l'Artiste :</label>
-        <canvas id="signaturePad"></canvas>
-        <button type="button" class="btn-clear no-print" id="btnClear" onclick="clearSignature()">Effacer la signature</button>
-
-        <div class="date-stamp" id="dateStamp"></div>
-
-        <button type="button" class="btn-submit no-print" id="btnSubmit" onclick="generateAndSharePDF()">Générer le Contrat PDF &amp; Envoyer via WhatsApp</button>
     </div>
 </div>
 
 <script>
+    const params = new URLSearchParams(window.location.search);
+    const token = (params.get('token') || 'DEFAULT').trim();
+    const lockKey = `franco_contrat_used_${token}`;
+    const dossierId = token !== 'DEFAULT' ? token : `FD-${Date.now().toString().slice(-6)}`;
+
+    document.getElementById('dossierId').innerText = dossierId;
     document.getElementById('dateStamp').innerText = `Fait à Butembo, le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'})}`;
 
     let streamRef = null;
-    let hasSelfie = false;
+    let hasPhoto = false;
+
+    function checkLockState() {
+        if (localStorage.getItem(lockKey) === '1') {
+            document.getElementById('formFields').style.display = 'none';
+            document.getElementById('lockedBanner').style.display = 'block';
+            document.getElementById('dossierStatus').innerText = 'Expiré / Utilisé';
+        }
+    }
+    checkLockState();
 
     async function openCamera() {
         const video = document.getElementById('videoPreview');
@@ -135,9 +168,9 @@
             video.srcObject = streamRef;
             video.style.display = 'block';
             btnSnap.disabled = false;
-            document.getElementById('selfieStatus').innerText = "Caméra active — appuyez sur « Prendre le selfie ».";
+            document.getElementById('photoStatus').innerText = "Caméra active — appuyez sur « Capturer ».";
         } catch (err) {
-            alert("Impossible d'accéder à la caméra directement. Utilisez le bouton « Importer une photo ».");
+            alert("Caméra indisponible. Utilisez « Choisir depuis le téléphone ».");
         }
     }
 
@@ -153,7 +186,7 @@
         sCtx.restore();
 
         const dataUrl = sCanvas.toDataURL('image/jpeg', 0.85);
-        showSelfiePreview(dataUrl);
+        showPhotoPreview(dataUrl);
 
         if (streamRef) {
             streamRef.getTracks().forEach(track => track.stop());
@@ -167,17 +200,17 @@
         const file = event.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => showSelfiePreview(reader.result);
+        reader.onload = () => showPhotoPreview(reader.result);
         reader.readAsDataURL(file);
     }
 
-    function showSelfiePreview(dataUrl) {
-        const img = document.getElementById('selfieResult');
+    function showPhotoPreview(dataUrl) {
+        const img = document.getElementById('photoResult');
         img.src = dataUrl;
         img.style.display = 'block';
-        hasSelfie = true;
-        document.getElementById('selfieStatus').innerText = "Photo enregistrée ✓";
-        document.getElementById('selfieStatus').style.color = "#15803d";
+        hasPhoto = true;
+        document.getElementById('photoStatus').innerText = "Photo enregistrée ✓";
+        document.getElementById('photoStatus').style.color = "#15803d";
     }
 
     const canvas = document.getElementById('signaturePad');
@@ -249,6 +282,11 @@
     }
 
     async function generateAndSharePDF() {
+        if (localStorage.getItem(lockKey) === '1') {
+            checkLockState();
+            return;
+        }
+
         const name = document.getElementById('artistName').value.trim();
         const stage = document.getElementById('stageName').value.trim();
         const phone = document.getElementById('artistPhone').value.trim();
@@ -260,8 +298,8 @@
             alert("Veuillez remplir tous les champs du formulaire.");
             return;
         }
-        if (!hasSelfie) {
-            alert("Veuillez prendre ou importer la photo (selfie) de l'artiste.");
+        if (!hasPhoto) {
+            alert("Veuillez sélectionner une photo depuis le téléphone ou prendre un selfie.");
             return;
         }
         if (!hasSigned) {
@@ -269,6 +307,7 @@
             return;
         }
 
+        document.getElementById('dossierStatus').innerText = 'Soumis — à vérifier';
         document.getElementById('dateStamp').innerText = `Signé électroniquement le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'})}`;
 
         const noPrintEls = document.querySelectorAll('.no-print');
@@ -277,7 +316,7 @@
         const element = document.getElementById('form-container');
         const safeStage = stage.replace(/[^a-zA-Z0-9_-]/g, '_');
         const safeTitle = title.replace(/[^a-zA-Z0-9_-]/g, '_');
-        const fileName = `Contrat_${safeStage}_${safeTitle}.pdf`;
+        const fileName = `Contrat_${dossierId}_${safeStage}_${safeTitle}.pdf`;
 
         const opt = {
             margin:       8,
@@ -293,8 +332,12 @@
 
             noPrintEls.forEach(el => el.style.display = '');
 
+            // Verrouille le lien sur cet appareil après génération du PDF
+            localStorage.setItem(lockKey, '1');
+            checkLockState();
+
             const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-            const shareText = `Bonjour FRANCO Distribution !\n\nJe viens de signer mon contrat de distribution en ligne (avec photo et signature).\n\n• Nom : ${name}\n• Nom de Scène : ${stage}\n• Projet : ${title} (${format})\n• Réf. Paiement : ${ref}`;
+            const shareText = `Bonjour FRANCO Distribution !\n\nContrat généré (en attente de vérification paiement).\n\n• Dossier : ${dossierId}\n• Nom : ${name}\n• Nom de Scène : ${stage}\n• Projet : ${title} (${format})\n• Réf. Paiement : ${ref}`;
 
             if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
                 await navigator.share({
@@ -304,7 +347,7 @@
                 });
             } else {
                 await html2pdf().set(opt).from(element).save();
-                alert("Le contrat PDF s'est téléchargé ! Redirection vers WhatsApp...");
+                alert("Le contrat PDF s'est téléchargé et ce lien est maintenant verrouillé. Redirection vers WhatsApp...");
                 window.location.href = `https://wa.me/243970411398?text=${encodeURIComponent(shareText)}`;
             }
         } catch (err) {
