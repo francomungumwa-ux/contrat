@@ -25,4 +25,296 @@
         .btn-snap:disabled { background: #a0aec0; cursor: not-allowed; }
         .file-label { background: #4a5568; color: white; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 0; display: inline-block; }
         #photoUpload { display: none; }
-        #videoPreview { display: none; width: 10
+        #videoPreview { display: none; width: 100%; max-width: 280px; border-radius: 8px; margin: 10px auto 0; transform: scaleX(-1); border: 2px solid #2b6cb0; }
+        #selfieCanvas { display: none; }
+        #selfieResult { display: none; width: 120px; height: 120px; object-fit: cover; border-radius: 8px; margin: 10px auto 0; border: 2px solid #1a365d; }
+
+        /* Signature & Preuves */
+        .proof-grid { display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap; margin-top: 10px; }
+        .sig-wrapper { flex: 1; min-width: 220px; }
+        canvas#signaturePad { border: 2px dashed #cbd5e0; border-radius: 6px; margin-top: 8px; width: 100%; height: 130px; background: #fff; touch-action: none; cursor: crosshair; display: block; box-sizing: border-box; }
+        .date-stamp { font-size: 11px; color: #718096; text-align: right; margin-top: 10px; }
+
+        .btn-submit { background: #1a365d; color: white; border: none; padding: 14px; width: 100%; border-radius: 6px; font-size: 15px; font-weight: bold; margin-top: 20px; cursor: pointer; }
+        .btn-clear { background: #e53e3e; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 11px; margin-top: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="form-container">
+    <h2>FRANCO DISTRIBUTION</h2>
+    <h4>Contrat de Distribution Musicale Numérique</h4>
+    <hr>
+
+    <label>Nom & Prénom de l'Artiste :</label>
+    <input type="text" id="artistName" placeholder="Ex: Mumbere Paluku" required>
+
+    <label>Nom de Scène (Artiste) :</label>
+    <input type="text" id="stageName" placeholder="Ex: PILA BOY" required>
+
+    <label>Téléphone / WhatsApp :</label>
+    <input type="tel" id="artistPhone" placeholder="+243 ..." required>
+
+    <label>Titre de l'Œuvre / Projet :</label>
+    <input type="text" id="projectTitle" placeholder="Ex: KAHINDO" required>
+
+    <label>Format du Projet :</label>
+    <select id="projectFormat" onchange="updatePrice()">
+        <option value="Single (10$ USD)">Single (10$ USD)</option>
+        <option value="EP (50$ USD)">EP (50$ USD)</option>
+        <option value="Album (100$ USD)">Album (100$ USD)</option>
+    </select>
+
+    <div class="price-box" id="priceDisplay">Frais de distribution : 10$ USD</div>
+
+    <div class="payment-box">
+        💳 <b>Coordonnées de Paiement :</b><br>
+        • <b>Airtel Money :</b> 0981813822 (Nom : <i>Kavira Rachel</i>)<br>
+        • <b>M-Pesa (Vodacom) :</b> 0834071874 (Nom : <i>Franco Asifiwe</i>)<br>
+        • <b>Virement Bancaire (Equity BCDC $) :</b> 698140300550293
+    </div>
+
+    <label>Référence / ID de la transaction de paiement :</label>
+    <input type="text" id="paymentRef" placeholder="Ex: TXN0967412354" required>
+
+    <div class="contract-box">
+        <b>Engagements, Droits & Royalties :</b><br>
+        • L'Artiste conserve 100% de la propriété intellectuelle (audio et visuel).<br>
+        • <b>Label officiel :</b> FRANCO Distribution (franco@francodistribution.org)<br>
+        • <b>Droits © et ℗ :</b> Inscrits au nom de l'Artiste.<br>
+        • <b>Partage des revenus (Royalties) :</b> 70% Artiste / 15% FRANCO Distribution / 15% ONErpm.<br>
+        • <b>Seuil de retrait :</b> Minimum 100$ USD cumulés.<br>
+        • <b>Représentant Distributeur :</b> Mumbere Mungumwa Franco (CEO) — +243 970 411 398.
+    </div>
+
+    <label>Photo / Selfie de l'Artiste (Preuve d'identité) :</label>
+    <div class="selfie-section">
+        <div class="selfie-controls no-print" id="selfieControls">
+            <button type="button" class="btn-cam" id="btnOpenCam" onclick="openCamera()">Ouvrir la caméra</button>
+            <button type="button" class="btn-snap" id="btnSnap" onclick="takeSelfie()" disabled>Prendre le selfie</button>
+            <label for="photoUpload" class="file-label">Importer une photo</label>
+            <input type="file" id="photoUpload" accept="image/*" capture="user" onchange="handlePhotoUpload(event)">
+        </div>
+        <video id="videoPreview" autoplay playsinline></video>
+        <canvas id="selfieCanvas" width="400" height="400"></canvas>
+        <img id="selfieResult" alt="Selfie de l'Artiste">
+        <div id="selfieStatus" class="no-print" style="font-size:11px; color:#718096; margin-top:6px;">Aucune photo capturée</div>
+    </div>
+
+    <label>Signature Électronique de l'Artiste :</label>
+    <canvas id="signaturePad"></canvas>
+    <button type="button" class="btn-clear no-print" id="btnClear" onclick="clearSignature()">Effacer la signature</button>
+
+    <div class="date-stamp" id="dateStamp"></div>
+
+    <button type="button" class="btn-submit no-print" id="btnSubmit" onclick="generateAndSharePDF()">Générer le Contrat PDF & Envoyer via WhatsApp</button>
+</div>
+
+<script>
+    // Afficher la date du jour sur le contrat
+    document.getElementById('dateStamp').innerText = `Fait à Butembo, le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'})}`;
+
+    // --- GESTION DU SELFIE / PHOTO ---
+    let streamRef = null;
+    let hasSelfie = false;
+
+    async function openCamera() {
+        const video = document.getElementById('videoPreview');
+        const btnSnap = document.getElementById('btnSnap');
+        try {
+            streamRef = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'user' } },
+                audio: false
+            });
+            video.srcObject = streamRef;
+            video.style.display = 'block';
+            btnSnap.disabled = false;
+            document.getElementById('selfieStatus').innerText = "Caméra active — appuyez sur « Prendre le selfie ».";
+        } catch (err) {
+            alert("Impossible d'accéder à la caméra directement. Utilisez le bouton « Importer une photo ».");
+        }
+    }
+
+    function takeSelfie() {
+        const video = document.getElementById('videoPreview');
+        const sCanvas = document.getElementById('selfieCanvas');
+        const sCtx = sCanvas.getContext('2d');
+
+        // Effet miroir pour que le selfie soit naturel
+        sCtx.save();
+        sCtx.translate(sCanvas.width, 0);
+        sCtx.scale(-1, 1);
+        sCtx.drawImage(video, 0, 0, sCanvas.width, sCanvas.height);
+        sCtx.restore();
+
+        const dataUrl = sCanvas.toDataURL('image/jpeg', 0.85);
+        showSelfiePreview(dataUrl);
+
+        if (streamRef) {
+            streamRef.getTracks().forEach(track => track.stop());
+            streamRef = null;
+        }
+        video.style.display = 'none';
+        document.getElementById('btnSnap').disabled = true;
+    }
+
+    function handlePhotoUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => showSelfiePreview(reader.result);
+        reader.readAsDataURL(file);
+    }
+
+    function showSelfiePreview(dataUrl) {
+        const img = document.getElementById('selfieResult');
+        img.src = dataUrl;
+        img.style.display = 'block';
+        hasSelfie = true;
+        document.getElementById('selfieStatus').innerText = "Photo enregistrée ✓";
+        document.getElementById('selfieStatus').style.color = "#2f855a";
+    }
+
+    // --- GESTION DE LA SIGNATURE ---
+    const canvas = document.getElementById('signaturePad');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let hasSigned = false;
+
+    function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    setTimeout(resizeCanvas, 300);
+
+    function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDrawing(e) {
+        isDrawing = true;
+        hasSigned = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#1a365d';
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+    }
+
+    function stopDrawing() { isDrawing = false; }
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseleave', stopDrawing);
+
+    canvas.addEventListener('touchstart', startDrawing, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    canvas.addEventListener('touchend', stopDrawing);
+
+    function clearSignature() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasSigned = false;
+    }
+
+    // --- TARIFS DYNAMIQUES ---
+    function updatePrice() {
+        const format = document.getElementById('projectFormat').value;
+        const priceDisplay = document.getElementById('priceDisplay');
+        if (format.includes("Single")) {
+            priceDisplay.innerText = "Frais de distribution : 10$ USD";
+        } else if (format.includes("EP")) {
+            priceDisplay.innerText = "Frais de distribution : 50$ USD";
+        } else {
+            priceDisplay.innerText = "Frais de distribution : 100$ USD";
+        }
+    }
+
+    // --- GÉNÉRATION PDF & PARTAGE ---
+    async function generateAndSharePDF() {
+        const name = document.getElementById('artistName').value.trim();
+        const stage = document.getElementById('stageName').value.trim();
+        const phone = document.getElementById('artistPhone').value.trim();
+        const title = document.getElementById('projectTitle').value.trim();
+        const format = document.getElementById('projectFormat').value;
+        const ref = document.getElementById('paymentRef').value.trim();
+
+        if (!name || !stage || !phone || !title || !ref) {
+            alert("Veuillez remplir tous les champs du formulaire.");
+            return;
+        }
+        if (!hasSelfie) {
+            alert("Veuillez prendre ou importer la photo (selfie) de l'artiste.");
+            return;
+        }
+        if (!hasSigned) {
+            alert("Veuillez signer électroniquement dans l'encadré prévu avant d'envoyer.");
+            return;
+        }
+
+        // Mettre à jour l'horodatage final
+        document.getElementById('dateStamp').innerText = `Signé électroniquement le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'})}`;
+
+        // Masquer les éléments d'interface non imprimables
+        const noPrintEls = document.querySelectorAll('.no-print');
+        noPrintEls.forEach(el => el.style.display = 'none');
+
+        const element = document.getElementById('form-container');
+        const safeStage = stage.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeTitle = title.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const fileName = `Contrat_${safeStage}_${safeTitle}.pdf`;
+
+        const opt = {
+            margin:       8,
+            filename:     fileName,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        try {
+            const worker = html2pdf().set(opt).from(element);
+            const pdfBlob = await worker.output('blob');
+
+            // Réafficher les boutons
+            noPrintEls.forEach(el => el.style.display = '');
+
+            const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+            const shareText = `Bonjour FRANCO Distribution !\n\nJe viens de signer mon contrat de distribution en ligne (avec photo et signature).\n\n• Nom : ${name}\n• Nom de Scène : ${stage}\n• Projet : ${title} (${format})\n• Réf. Paiement : ${ref}`;
+
+            if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                await navigator.share({
+                    files: [pdfFile],
+                    title: `Contrat FRANCO Distribution - ${stage}`,
+                    text: shareText
+                });
+            } else {
+                await html2pdf().set(opt).from(element).save();
+                alert("Le contrat PDF s'est téléchargé ! Redirection vers WhatsApp...");
+                window.location.href = `https://wa.me/243970411398?text=${encodeURIComponent(shareText)}`;
+            }
+        } catch (err) {
+            noPrintEls.forEach(el => el.style.display = '');
+            console.error("Erreur génération PDF:", err);
+            alert("Une erreur est survenue lors de la création du PDF.");
+        }
+    }
+</script>
+
+</body>
+</html>
